@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Habit Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="main">
+      <div class="header">
+        <h2>Today</h2>
+        <p>You're doing great 🔥</p>
+      </div>
+
+      <!-- Progress Card -->
+      <div class="progress-card">
+        <h3>Daily Progress</h3>
+        <p></p>
+      </div>
+
+      <!-- Habit List -->
+      <div class="task-area">
+      
+      </div>
+
+      <button class="fab">+</button>
+
+      <!-- Overlay -->
+      <div class="overlay hidden"></div>
+
+      <!-- Popup Card -->
+      <div class="popup hidden">
+        <h3>Add Habit</h3>
+
+        <input class="task-input" type="text" placeholder="Habit name" />
+        <p>Enter task to add.</p>
+        <div class="popup-actions">
+          <button class="cancel-btn">Cancel</button>
+          <button class="add-btn">Add</button>
+        </div>
+      </div>
+    </main>
+    
+
+    <script src="script.js"></script>
+  </body>
+</html>
