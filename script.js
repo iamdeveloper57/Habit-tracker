@@ -23,6 +23,10 @@ function cancelPopup() {
     overlay.classList.add("hidden");
   }, 300);
 }
+// store the tasks in local storage
+function storage(tasks) {
+  localStorage.setItem("task", JSON.stringify(tasks));
+}
 
 cancelbtn.addEventListener("click", cancelPopup);
 overlay.addEventListener("click", cancelPopup);
@@ -33,16 +37,7 @@ const addBtn = document.querySelector(".add-btn");
 let taskArea = document.querySelector(".task-area");
 const errMsg = document.querySelector(".popup p");
 
-function addTask() {
-  const taskText = input.value.trim();
-  if (taskText.length < 5 || taskText.length >= 25) {
-    errMsg.style.display = "block";
-    return;
-  }
-
-  errMsg.style.display = "none";
-  tasks.push({ text: taskText, isCompleted: false, date: Date.now() });
-
+function createTaskElement() {
   let div = document.createElement("div");
   let span = document.createElement("span");
   let btn = document.createElement("button");
@@ -54,20 +49,36 @@ function addTask() {
 
   div.append(span, btn);
   taskArea.prepend(div);
+}
 
-  // renderTask(tasks);
+function addTasks() {
+  const taskText = input.value.trim();
+  if (taskText.length < 5 || taskText.length >= 25) {
+    errMsg.style.display = "block";
+    return;
+  }
 
-  localStorage.setItem("task", JSON.stringify(tasks));
+  errMsg.style.display = "none";
+  tasks.push({
+    id: crypto.randomUUID(),
+    text: taskText,
+    isCompleted: false,
+    date: Date.now(),
+  });
+  createTaskElement();
+
+  storage(tasks);
+  updateProgress(tasks);
 
   cancelPopup();
 
   input.value = "";
 }
 
-addBtn.addEventListener("click", addTask);
+addBtn.addEventListener("click", addTasks);
 input.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
-    addTask();
+    addTasks();
   }
 });
 
@@ -76,17 +87,21 @@ taskArea.addEventListener("click", (e) => {
     const task = e.target.previousElementSibling;
     task.classList.toggle("complete");
     e.target.classList.toggle("checked");
-    console.log(e);
   }
+  console.log(e.target.closest(".task"));
 });
 
-function renderTask(task) {
-  taskArea.innerHTML = "";
+function updateProgress(task) {
   taskNumber.textContent = ` 2 of ${task.length} habits completed`;
+}
+
+function renderTask(task) {
+  updateProgress(task);
+  taskArea.innerHTML = "";
   task.forEach((element) => {
     taskArea.innerHTML += `
   <div class="task">
-  <span>${element.text}</span>
+  <span id=${element.id}>${element.text}</span>
   <button class="check-btn"></button>
   </div>
   `;
