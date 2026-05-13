@@ -65,10 +65,11 @@ function addTasks() {
     isCompleted: false,
     date: Date.now(),
   });
-  createTaskElement();
+  renderTask(tasks);
+  // createTaskElement();
 
   storage(tasks);
-  updateProgress(tasks);
+  // updateProgress(tasks);
 
   cancelPopup();
 
@@ -83,24 +84,32 @@ input.addEventListener("keydown", (e) => {
 });
 
 taskArea.addEventListener("click", (e) => {
-  if (e.target.classList.contains("check-btn")) {
-    const task = e.target.previousElementSibling;
-    task.classList.toggle("complete");
-    e.target.classList.toggle("checked");
-  }
-  console.log(e.target.closest(".task"));
+  if (!e.target.classList.contains("check-btn")) return;
+  const taskElement = e.target.closest(".task");
+  const id = taskElement.id;
+
+  tasks.map((task) => {
+    if (task.id === id) {
+      console.log((task.isCompleted = !task.isCompleted));
+    }
+    // task.id === id ? { task, isCompleted: !task.isCompleted } : task;
+  });
+
+  storage(tasks);
+
+  console.log(taskElement);
 });
 
-function updateProgress(task) {
-  taskNumber.textContent = ` 2 of ${task.length} habits completed`;
-}
+// function updateProgress(task) {
+//   taskNumber.textContent = ` 2 of ${task.length} habits completed`;
+// }
 
 function renderTask(task) {
-  updateProgress(task);
+  // updateProgress(task);
   taskArea.innerHTML = "";
   task.forEach((element) => {
     taskArea.innerHTML += `
-  <div class="task">
+  <div class="task" id=${element.id}>
   <span id=${element.id}>${element.text}</span>
   <button class="check-btn"></button>
   </div>
