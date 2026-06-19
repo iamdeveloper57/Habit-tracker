@@ -10,6 +10,7 @@ let tasks = JSON.parse(localStorage.getItem("task")) || [];
 fab.addEventListener("click", (e) => {
   popup.classList.remove("hidden");
   overlay.classList.remove("hidden");
+  document.querySelector(".task-input").focus();
 
   setTimeout(() => {
     popup.classList.add("active");
@@ -24,7 +25,7 @@ function cancelPopup() {
   }, 300);
 }
 // store the tasks in local storage
-function storage(tasks) {
+function saveTasks() {
   localStorage.setItem("task", JSON.stringify(tasks));
 }
 
@@ -37,7 +38,7 @@ const addBtn = document.querySelector(".add-btn");
 let taskArea = document.querySelector(".task-area");
 const errMsg = document.querySelector(".popup p");
 
-function createTaskElement() {
+function createTaskElement(task) {
   let div = document.createElement("div");
   let span = document.createElement("span");
   let btn = document.createElement("button");
@@ -45,15 +46,21 @@ function createTaskElement() {
   div.classList.add("task");
   btn.classList.add("check-btn");
 
-  span.textContent = tasks[tasks.length - 1].text;
+  if (task.isCompleted) {
+    btn.classList.add("completed");
+  }
+
+  span.textContent = task.text;
+  div.setAttribute("id", task.id);
+  // span.setAttribute("id", task.id);
 
   div.append(span, btn);
-  taskArea.prepend(div);
+  taskArea.append(div);
 }
 
 function addTasks() {
   const taskText = input.value.trim();
-  if (taskText.length < 5 || taskText.length >= 25) {
+  if (taskText.length < 2 || taskText.length >= 25) {
     errMsg.style.display = "block";
     return;
   }
@@ -65,11 +72,9 @@ function addTasks() {
     isCompleted: false,
     date: Date.now(),
   });
-  renderTask(tasks);
-  // createTaskElement();
+  saveTasks();
 
-  storage(tasks);
-  // updateProgress(tasks);
+  renderTask(tasks);
 
   cancelPopup();
 
@@ -88,32 +93,41 @@ taskArea.addEventListener("click", (e) => {
   const taskElement = e.target.closest(".task");
   const id = taskElement.id;
 
-  tasks.map((task) => {
-    if (task.id === id) {
-      console.log((task.isCompleted = !task.isCompleted));
-    }
-    // task.id === id ? { task, isCompleted: !task.isCompleted } : task;
+  tasks = tasks.map((task) => {
+    return task.id === id ? { ...task, isCompleted: !task.isCompleted } : task;
   });
 
-  storage(tasks);
-
-  console.log(taskElement);
+  saveTasks();
+  // updateProgress(tasks)
+  renderTask(tasks);
 });
 
-// function updateProgress(task) {
-//   taskNumber.textContent = ` 2 of ${task.length} habits completed`;
-// }
+function updateProgress(task) {
+  let count = 0;
+  task.forEach((taskCom)=>{
+    if(taskCom.isCompleted){
+      count++
+    }
+  })
+ 
+  taskNumber.textContent = `${count} of ${task.length} habits completed (${Math.round(count/task.length * 100)}%)`;
+}
+
+function arrangedTask(task) {
+  const newTask = [...task].sort((a, b) => {
+    return b.date - a.date
+  });
+  return newTask;
+}
 
 function renderTask(task) {
-  // updateProgress(task);
+  updateProgress(task);
   taskArea.innerHTML = "";
-  task.forEach((element) => {
-    taskArea.innerHTML += `
-  <div class="task" id=${element.id}>
-  <span id=${element.id}>${element.text}</span>
-  <button class="check-btn"></button>
-  </div>
-  `;
+
+  const arrangeTask = arrangedTask(task);
+
+  arrangeTask.forEach((task) => {
+    createTaskElement(task);
   });
 }
 

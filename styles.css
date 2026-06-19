@@ -87,6 +87,9 @@ body {
 .checked{
     background-color: #888;
 }
+.completed{
+    background-color: #888;
+}
 
 /* Floating button */
 .fab {
