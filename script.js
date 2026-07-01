@@ -96,37 +96,38 @@ taskArea.addEventListener("click", (e) => {
   tasks = tasks.map((task) => {
     return task.id === id ? { ...task, isCompleted: !task.isCompleted } : task;
   });
-
   saveTasks();
-  // updateProgress(tasks)
   renderTask(tasks);
 });
 
-function updateProgress(task) {
-  let count = 0;
-  task.forEach((taskCom)=>{
-    if(taskCom.isCompleted){
-      count++
-    }
-  })
- 
-  taskNumber.textContent = `${count} of ${task.length} habits completed (${Math.round(count/task.length * 100)}%)`;
+// find the percentage of the completed tasks
+function percentage(completedCount, totalTask) {
+  if (totalTask === 0) {
+    return `0%`;
+  }
+  return `${Math.round((completedCount / totalTask) * 100)}%`;
 }
 
-function arrangedTask(task) {
+function updateProgress(tasks) {
+  const count = tasks.filter((task) => task.isCompleted).length;
+
+  taskNumber.textContent = `${count} of ${tasks.length} habits completed (${percentage(count, tasks.length)})`;
+}
+
+function sortTasks(task) {
   const newTask = [...task].sort((a, b) => {
-    return b.date - a.date
+    return b.date - a.date;
   });
   return newTask;
 }
 
-function renderTask(task) {
-  updateProgress(task);
+function renderTask() {
+  updateProgress(tasks);
   taskArea.innerHTML = "";
 
-  const arrangeTask = arrangedTask(task);
+  const getSortTask = sortTasks(tasks);
 
-  arrangeTask.forEach((task) => {
+  getSortTask.forEach((task) => {
     createTaskElement(task);
   });
 }
